@@ -11,9 +11,10 @@ export default function (pi, host) {
     label: "Memory Recall",
     description: "Recall relevant knowledge from the KB, claims and shared organism chat.",
     parameters: host.Type.Object({
-      query: host.Type.String(),
-      k: host.Type.Optional(host.Type.Number()),
+      query: host.Type.String({ minLength: 1 }),
+      k: host.Type.Optional(host.Type.Number({ minimum: 1, maximum: 50 })),
     }),
+    annotations: { readOnlyHint: true, destructiveHint: false },
     async execute(_id, p) {
       const out = host.py("memory_cli.py", ["--root", host.ROOT, "--recall", p.query,
         "--k", String(p.k || 6)]);
@@ -25,9 +26,10 @@ export default function (pi, host) {
     label: "Memory Remember",
     description: "Store a claim in the knowledge base with provenance and an organism receipt.",
     parameters: host.Type.Object({
-      text: host.Type.String(),
+      text: host.Type.String({ minLength: 1 }),
       status: host.Type.Optional(host.Type.String()),
     }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     async execute(_id, p) {
       const out = host.py("memory_cli.py", ["--root", host.ROOT, "--remember", p.text,
         "--status", p.status || "unknown"]);

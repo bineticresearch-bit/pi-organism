@@ -50,6 +50,17 @@ The `/model` selector also contains **＋ Add custom provider…**. The setup wi
 
 Runtime state is created in `~/.pi-organism/lab/lab_workspace`. API keys and model credentials are not bundled.
 
+## Verify tool wiring
+
+The bundled smoke test loads the real extension host in an isolated workspace and exercises every safe/local tool while validating the Pi tool-result contract:
+
+```bash
+LAB_DIR="$HOME/.pi-organism/lab" \
+  node "$HOME/.pi-organism/pi-lab/extensions/lab-core/smoke-test.js"
+```
+
+State-changing tools are guarded by the approval plugin. Interactive sessions ask for confirmation; non-interactive runs deny guarded actions unless `LAB_APPROVE=1` is explicitly set. Dry-run infrastructure evolution remains safe by default.
+
 ## Models and credentials
 
 Configure a Pi-supported provider or local Ollama installation after launch. Binetic integration is optional and uses `BINETIC_API_KEY`. Never place credentials in the installation archive.

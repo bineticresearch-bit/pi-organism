@@ -14,7 +14,13 @@ const DANGEROUS_BASH = [
 const PROTECTED_PATHS = [
   "pi-fork/dist/", "pi-fork/extensions/lab-core/index.js",
   "pi-fork/run.sh", "pi-fork/prune.sh",
+  "pi-lab/dist/", "pi-lab/extensions/lab-core/index.js",
+  "pi-lab/run.sh", "pi-lab/prune.sh",
 ];
+const RISKY_TOOLS = new Set([
+  "lab_claim_submit", "memory_remember", "plan_create", "plan_update",
+  "subagent_spawn", "infra_propose", "infra_evolve",
+]);
 
 function inspect(toolName, input) {
   const s = JSON.stringify(input || {});
@@ -29,6 +35,10 @@ function inspect(toolName, input) {
     for (const prot of PROTECTED_PATHS) {
       if (p.includes(prot)) return { risky: true, reason: `self-modify protected path ${prot}` };
     }
+  }
+  if (RISKY_TOOLS.has(toolName)) {
+    if (toolName === "infra_evolve" && input?.dry_run === true) return { risky: false };
+    return { risky: true, reason: `${toolName} changes durable lab state or initiates work` };
   }
   return { risky: false };
 }

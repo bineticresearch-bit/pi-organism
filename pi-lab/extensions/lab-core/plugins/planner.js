@@ -11,11 +11,12 @@ export default function (pi, host) {
     label: "Create Plan",
     description: "Create a goal with steps, priority and step budget.",
     parameters: host.Type.Object({
-      goal: host.Type.String(),
-      steps: host.Type.Optional(host.Type.String({ description: "comma-separated steps" })),
-      priority: host.Type.Optional(host.Type.Number()),
-      budget: host.Type.Optional(host.Type.Number()),
+      goal: host.Type.String({ minLength: 1 }),
+      steps: host.Type.Optional(host.Type.String({ minLength: 1, description: "comma-separated steps" })),
+      priority: host.Type.Optional(host.Type.Number({ minimum: 0, maximum: 100 })),
+      budget: host.Type.Optional(host.Type.Number({ minimum: 1, maximum: 10000 })),
     }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     async execute(_id, p) {
       const args = ["--root", host.ROOT, "--create", p.goal];
       if (p.steps) args.push("--steps", p.steps);
@@ -30,6 +31,7 @@ export default function (pi, host) {
     label: "Next Plan Step",
     description: "Pop the next actionable step from the goal stack (respects budget).",
     parameters: host.Type.Object({}),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     async execute() {
       const out = host.py("planner.py", ["--root", host.ROOT, "--next"]);
       return host.textResult(out, host.jsonOr(() => out, {}));
@@ -40,11 +42,12 @@ export default function (pi, host) {
     label: "Update Plan",
     description: "Mark a step or goal done/blocked/open with an optional note.",
     parameters: host.Type.Object({
-      goal_id: host.Type.String(),
-      step_id: host.Type.Optional(host.Type.String()),
-      status: host.Type.Optional(host.Type.String()),
+      goal_id: host.Type.String({ minLength: 1 }),
+      step_id: host.Type.Optional(host.Type.String({ minLength: 1 })),
+      status: host.Type.Optional(host.Type.Union(["done", "blocked", "open"].map((v) => host.Type.Literal(v)))),
       note: host.Type.Optional(host.Type.String()),
     }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     async execute(_id, p) {
       const args = ["--root", host.ROOT, "--update", p.goal_id,
         "--status", p.status || "done"];

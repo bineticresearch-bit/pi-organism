@@ -16,8 +16,9 @@ export default function (pi, host) {
     label: "Submit Claim",
     description: "Submit a claim to the verification pipeline: pre-register -> sealed eval -> replicate -> signed bundle.",
     parameters: host.Type.Object({
-      claim: host.Type.String({ description: "The claim to verify" }),
+      claim: host.Type.String({ minLength: 1, description: "The claim to verify" }),
     }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     async execute(_id, params) {
       const out = say(host, `/claim ${params.claim}`);
       return host.textResult(out || "(submitted)", { claim: params.claim });
@@ -29,6 +30,7 @@ export default function (pi, host) {
     label: "List Claims",
     description: "List claim bundles with verdicts and effect sizes.",
     parameters: host.Type.Object({}),
+    annotations: { readOnlyHint: true, destructiveHint: false },
     async execute() {
       const rows = host.jsonOr(
         () => host.py("claim_pipeline.py", ["list", "--root", host.ROOT, "--json"]), []);
@@ -42,8 +44,9 @@ export default function (pi, host) {
     label: "Verify Claim",
     description: "Re-check a claim bundle's pre-registration, gate, replication and receipts.",
     parameters: host.Type.Object({
-      claim_id: host.Type.String({ description: "e.g. claim-0001" }),
+      claim_id: host.Type.String({ minLength: 1, pattern: "^claim-[0-9]+$", description: "e.g. claim-0001" }),
     }),
+    annotations: { readOnlyHint: true, destructiveHint: false },
     async execute(_id, params) {
       const res = host.jsonOr(
         () => host.py("claim_pipeline.py", ["verify", params.claim_id, "--root", host.ROOT, "--json"]),

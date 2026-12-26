@@ -23,29 +23,37 @@ const ROOT = process.env.LAB_ROOT || path.join(LAB_DIR, "lab_workspace");
 const ALLOWED_PERMISSIONS = new Set(["organism", "lab-read", "lab-write", "observability"]);
 
 function py(script, args = [], timeout = 90000) {
-  const res = spawnSync("python3", [path.join(LAB_DIR, script), ...args], {
+  const scriptPath = path.join(LAB_DIR, script);
+  if (!fs.existsSync(scriptPath)) throw new Error(`Lab tool is unavailable: ${scriptPath} does not exist`);
+  const res = spawnSync("python3", [scriptPath, ...args.map((value) => String(value))], {
     cwd: LAB_DIR,
     encoding: "utf8",
     timeout,
+    maxBuffer: 10 * 1024 * 1024,
     env: { ...process.env, LAB_ROOT: ROOT },
   });
-  if (res.error) throw new Error(`python ${script}: ${res.error.message}`);
-  if (res.status !== 0) {
-    throw new Error(`python ${script} failed: ${(res.stderr || "").slice(0, 500)}`);
+  const stderr = (res.stderr || "").trim();
+  if (res.error) {
+    if (res.error.code === "ETIMEDOUT") throw new Error(`Lab tool timed out after ${timeout} ms: ${script}`);
+    throw new Error(`Could not start lab tool ${script}: ${res.error.message}`);
   }
+  if (res.signal) throw new Error(`Lab tool ${script} was terminated by ${res.signal}${stderr ? `: ${stderr.slice(0, 1000)}` : ""}`);
+  if (res.status !== 0) throw new Error(`Lab tool ${script} exited ${res.status}: ${(stderr || "no diagnostic output").slice(0, 2000)}`);
   return (res.stdout || "").trim();
 }
 
 function jsonOr(fn, fallback) {
   try {
-    return JSON.parse(fn());
+    const value = fn();
+    return typeof value === "string" ? JSON.parse(value) : value;
   } catch {
-    return fallback;
+    return typeof fallback === "function" ? fallback() : fallback;
   }
 }
 
-function textResult(text, details) {
-  return { content: [{ type: "text", text }], details };
+function textResult(text, details = {}) {
+  const value = text == null ? "" : typeof text === "string" ? text : JSON.stringify(text, null, 2);
+  return { content: [{ type: "text", text: value || "(no output)" }], details };
 }
 
 function organismSay(host, text) {

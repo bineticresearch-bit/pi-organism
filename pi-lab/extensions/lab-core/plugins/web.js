@@ -10,7 +10,8 @@ export default function (pi, host) {
     name: "web_fetch",
     label: "Web Fetch",
     description: "Fetch a URL and return readable text with title and cached flag.",
-    parameters: host.Type.Object({ url: host.Type.String() }),
+    parameters: host.Type.Object({ url: host.Type.String({ minLength: 1, description: "Public HTTP(S) URL" }) }),
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async execute(_id, p) {
       const out = host.py("web.py", ["--root", host.ROOT, "--fetch", p.url]);
       return host.textResult(out, host.jsonOr(() => out, {}));
@@ -20,7 +21,8 @@ export default function (pi, host) {
     name: "web_search",
     label: "Web Search",
     description: "Search the web and return result titles + URLs (graceful when offline).",
-    parameters: host.Type.Object({ query: host.Type.String() }),
+    parameters: host.Type.Object({ query: host.Type.String({ minLength: 1 }) }),
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async execute(_id, p) {
       const out = host.py("web.py", ["--root", host.ROOT, "--search", p.query]);
       return host.textResult(out, host.jsonOr(() => out, {}));

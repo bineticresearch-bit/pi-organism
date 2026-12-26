@@ -11,10 +11,11 @@ export default function (pi, host) {
     label: "Spawn Subagent",
     description: "Run a role-scoped worker on a task (jobs: think, decompose, claim, recall, status).",
     parameters: host.Type.Object({
-      role: host.Type.String({ description: "researcher, Ada, Bram, Cy, Dee, Eli, Fay" }),
-      task: host.Type.String(),
-      job: host.Type.Optional(host.Type.String()),
+      role: host.Type.Union(["researcher", "Ada", "Bram", "Cy", "Dee", "Eli", "Fay"].map((v) => host.Type.Literal(v)), { description: "worker role" }),
+      task: host.Type.String({ minLength: 1 }),
+      job: host.Type.Optional(host.Type.Union(["think", "decompose", "claim", "recall", "status"].map((v) => host.Type.Literal(v)))),
     }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     async execute(_id, p) {
       const out = host.py("subagent.py", ["--root", host.ROOT, "--role", p.role,
         "--task", p.task, "--job", p.job || "think"]);
