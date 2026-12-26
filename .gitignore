@@ -1,0 +1,23 @@
+# Runtime state and credentials
+lab/lab_workspace/*
+!lab/lab_workspace/README.txt
+lab/team_workspace/
+**/.env
+**/.env.*
+*.pem
+*.key
+
+# Python
+**/__pycache__/
+*.py[cod]
+.venv/
+
+# Node/editor/OS
+npm-debug.log*
+.DS_Store
+.vscode/
+.idea/
+
+# Generated archives
+*.zip
+*.sha256

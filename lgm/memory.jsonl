@@ -1,0 +1,5 @@
+{"seq":0,"kind":"perceive","t":1798235002.083418,"payload":{"text":"hello, what can you do?"},"prev":"","final":"9a5d7e4977fb1e80"}
+{"seq":1,"kind":"think","t":1798235002.0836918,"payload":{"prompt":"hello, what can you do?","reply":"LGM online. Skills available: (none yet). What shall I build?","backend":"reflex","recalled":[0]},"prev":"9a5d7e4977fb1e80","final":"5fe8a65407baa6e4"}
+{"seq":2,"kind":"self_build","t":1798235002.094054,"payload":{"name":"sum_squares","passed":true,"stage":"sandbox","stderr":"","description":"sum of squares over a list"},"prev":"5fe8a65407baa6e4","final":"4964a0d19aae9d8e"}
+{"seq":3,"kind":"register","t":1798235002.0941873,"payload":{"name":"sum_squares","receipt":{"seq":2,"final":"4964a0d19aae9d8e"}},"prev":"4964a0d19aae9d8e","final":"762048ab5361f8bb"}
+{"seq":4,"kind":"act","t":1798235002.0944326,"payload":{"skill":"sum_squares","kwargs":{"xs":[1,2,3,4]},"out":"30"},"prev":"762048ab5361f8bb","final":"8ab78d11f2337f2f"}

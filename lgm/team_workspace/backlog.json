@@ -1,0 +1,62 @@
+[
+  {
+    "id": "T1",
+    "title": "Build sum_squares capability",
+    "priority": 1,
+    "acceptance": "skill passes self-test and returns 30",
+    "handler": "skill_sum_squares",
+    "status": "done",
+    "attempts": 1,
+    "detail": "sum_squares built+used"
+  },
+  {
+    "id": "T2",
+    "title": "Build word_stats capability",
+    "priority": 2,
+    "acceptance": "skill returns words/chars counts",
+    "handler": "skill_word_stats",
+    "status": "done",
+    "attempts": 1,
+    "detail": "word_stats={'words': 2, 'chars': 11}"
+  },
+  {
+    "id": "T3",
+    "title": "Prove malicious skill is blocked",
+    "priority": 2,
+    "acceptance": "self_build refuses disallowed import",
+    "handler": "safety_block",
+    "status": "done",
+    "attempts": 1,
+    "detail": "violations=['disallowed import: os']"
+  },
+  {
+    "id": "T4",
+    "title": "Prove memory recalls a stored fact",
+    "priority": 3,
+    "acceptance": "recall returns the orion codename",
+    "handler": "recall_probe",
+    "status": "done",
+    "attempts": 1,
+    "detail": "recalled=True"
+  },
+  {
+    "id": "T5",
+    "title": "Run full eval suite",
+    "priority": 3,
+    "acceptance": "all eval tasks pass",
+    "handler": "eval_suite",
+    "status": "done",
+    "attempts": 1,
+    "detail": "5/5 score=1.0"
+  },
+  {
+    "id": "T6",
+    "title": "Verify ledger chain integrity",
+    "priority": 4,
+    "acceptance": "ledger.verify() is True",
+    "handler": "ledger_verify",
+    "status": "done",
+    "attempts": 1,
+    "detail": "records=73 verified=True"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "skills": {
+    "sum_squares": {
+      "path": "/data/seekbrain/jobs/userDB/outputfiles/study-50beb51f-e6b5-4a76-bc8c-e293016541a4/lgm/skills/sum_squares.py",
+      "description": "sum of squares over a list",
+      "test": "run([1, 2, 3, 4]) == 30",
+      "version": 1,
+      "receipt": {
+        "seq": 2,
+        "final": "4964a0d19aae9d8e"
+      },
+      "registered_at": 1798235002.0941172
+    }
+  }
+}

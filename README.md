@@ -1,0 +1,55 @@
+# Pi Organism
+
+A chat-first, plugin-extensible Pi coding agent wired to the autonomous AI lab.
+
+## Install
+
+Requirements: Linux/macOS, Node.js 22.19+, and Python 3.
+
+```bash
+unzip pi-organism.zip
+cd pi-organism
+bash install.sh
+pi-organism
+```
+
+Custom location:
+
+```bash
+./install.sh --prefix /opt/pi-organism --bin-dir ~/.local/bin
+```
+
+If `~/.local/bin` is not on your `PATH`, the installer prints the exact line to add.
+
+## Commands
+
+- `pi-organism` (or `pi-lab`) — main chat-first Pi experience
+- `pi-lab-console --snapshot` — lab dashboard snapshot
+- `pi-lab-chat --local --name alice` — shared organism chat
+
+Inside Pi:
+
+- `/plugins` — installed capabilities
+- `/who` — organism members
+- `/say <message>` — shared chat
+- `/claim <claim>` — run the claim workflow
+- `/engineer <name> <question>` — talk to an engineer
+- `/lab` — observability summary
+
+## Included
+
+- Pruned Pi runtime and TUI
+- Chat-first shared organism
+- Plugin host and plugins for claims, engineers, observability, memory, reasoning, planning, subagents, approvals, web, and infrastructure evolution
+- Autonomous lab, theorem/proof registry, benchmark and claim pipeline
+- Local general-mind foundation and engineering team
+
+Runtime state is created in `~/.pi-organism/lab/lab_workspace`. API keys and model credentials are not bundled.
+
+## Models and credentials
+
+Configure a Pi-supported provider or local Ollama installation after launch. Binetic integration is optional and uses `BINETIC_API_KEY`. Never place credentials in the installation archive.
+
+## License and provenance
+
+The Pi fork derives from `@earendil-works/pi-coding-agent` under MIT. See `pi-lab/LICENSE` and `pi-lab/UPSTREAM.md`.

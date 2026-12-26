@@ -1,0 +1,153 @@
+{
+  "curated": [
+    {
+      "id": "rasyosef/Qwen3-1.7B-DSpark",
+      "role": "drafter",
+      "target": "Qwen/Qwen3-1.7B",
+      "params_b": 1.7,
+      "license": "check",
+      "house": true,
+      "why": "DSpark drafter, ~2.7-3.3x throughput, lossless vs verifier",
+      "url": "https://huggingface.co/rasyosef/Qwen3-1.7B-DSpark"
+    },
+    {
+      "id": "wkk66d/Qwen3-0.6B-DSpark",
+      "role": "drafter",
+      "target": "Qwen/Qwen3-0.6B",
+      "params_b": 0.6,
+      "license": "check",
+      "house": true,
+      "why": "fits a 12GB card with a full chain of thought; 0.6B target",
+      "url": "https://huggingface.co/wkk66d/Qwen3-0.6B-DSpark"
+    },
+    {
+      "id": "Qwen/Qwen3-Embedding-0.6B",
+      "role": "embedder",
+      "params_b": 0.6,
+      "license": "apache-2.0",
+      "house": true,
+      "why": "strong small embedding, multilingual",
+      "url": "https://huggingface.co/Qwen/Qwen3-Embedding-8B"
+    },
+    {
+      "id": "BAAI/bge-m3",
+      "role": "embedder",
+      "params_b": 0.57,
+      "license": "mit",
+      "house": true,
+      "why": "100+ languages, dense+sparse, permissive",
+      "url": "https://huggingface.co/BAAI/bge-reranker-v2-m3"
+    },
+    {
+      "id": "Qwen/Qwen3-Reranker-0.6B",
+      "role": "reranker",
+      "params_b": 0.6,
+      "license": "apache-2.0",
+      "house": true,
+      "why": "instruction-aware multilingual reranker",
+      "url": "https://huggingface.co/Qwen/Qwen3-Reranker-8B"
+    },
+    {
+      "id": "BAAI/bge-reranker-v2-m3",
+      "role": "reranker",
+      "params_b": 0.57,
+      "license": "apache-2.0",
+      "house": true,
+      "why": "strong default cross-encoder, permissive",
+      "url": "https://huggingface.co/BAAI/bge-reranker-v2-m3"
+    },
+    {
+      "id": "meta-llama/Llama-Prompt-Guard-2-22M",
+      "role": "classifier:injection",
+      "params_b": 0.022,
+      "license": "llama-license",
+      "house": true,
+      "why": "tiny prompt-injection classifier, first gate",
+      "url": "https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-22M"
+    },
+    {
+      "id": "Horizon-Labs/prompt-injection-guard-small",
+      "role": "classifier:injection",
+      "params_b": 0.141,
+      "license": "apache-2.0",
+      "house": true,
+      "why": "agent-oriented direct+indirect injection, Apache-2.0",
+      "url": "https://huggingface.co/Horizon-Labs/prompt-injection-guard-small"
+    },
+    {
+      "id": "Horizon-Labs/content-safety-guard-small",
+      "role": "classifier:safety",
+      "params_b": 0.141,
+      "license": "apache-2.0",
+      "house": true,
+      "why": "15 harm categories, CPU/browser capable",
+      "url": "https://huggingface.co/Horizon-Labs/content-safety-guard-small"
+    },
+    {
+      "id": "CobuildX-AI/cbx-tool-select-judge-68M",
+      "role": "judge:tool-use",
+      "params_b": 0.068,
+      "license": "check",
+      "house": true,
+      "why": "cheap correct/wrong tool-choice judge for agent traces",
+      "url": "https://huggingface.co/CobuildX-AI/cbx-tool-select-judge-68M"
+    },
+    {
+      "id": "CharanSripadi/tinyjudge",
+      "role": "judge:agent-behaviour",
+      "params_b": 0.15,
+      "license": "check",
+      "house": true,
+      "why": "150M judge: policy / tool_choice / grounded",
+      "url": "https://huggingface.co/CharanSripadi/tinyjudge"
+    },
+    {
+      "id": "RioLee/ToolRM-Gen-Qwen3-4B-Thinking-2507",
+      "role": "reward:tool-use",
+      "params_b": 4.0,
+      "license": "check",
+      "house": false,
+      "why": "generative reward model for tool-calling (heavier, connected)",
+      "url": "https://huggingface.co/RioLee/ToolRM-Gen-Qwen3-4B-Thinking-2507"
+    },
+    {
+      "id": "Qwen/Qwen3-4B",
+      "role": "reasoner",
+      "params_b": 4.0,
+      "license": "apache-2.0",
+      "house": false,
+      "why": "local reasoning core for hypotheses / specs",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B"
+    },
+    {
+      "id": "Qwen/Qwen3-8B",
+      "role": "reasoner",
+      "params_b": 8.0,
+      "license": "apache-2.0",
+      "house": false,
+      "why": "stronger local reasoner when GPU allows",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B"
+    },
+    {
+      "id": "category:prover",
+      "role": "prover",
+      "params_b": null,
+      "license": "varies",
+      "house": false,
+      "why": "math/Lean provers (e.g. DeepSeek-Prover family) verified before adoption",
+      "url": "https://huggingface.co/models?search=prover"
+    }
+  ],
+  "roles": [
+    "classifier:injection",
+    "classifier:safety",
+    "drafter",
+    "embedder",
+    "judge:agent-behaviour",
+    "judge:tool-use",
+    "prover",
+    "reasoner",
+    "reranker",
+    "reward:tool-use"
+  ]
+}
