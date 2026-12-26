@@ -35,6 +35,10 @@ Inside Pi:
 - `/claim <claim>` — run the claim workflow
 - `/engineer <name> <question>` — talk to an engineer
 - `/lab` — observability summary
+- `/provider-add` — interactively add an OpenAI-, Anthropic-, or Google-compatible provider
+- `/providers` — list custom providers
+
+The `/model` selector also contains **＋ Add custom provider…**. The setup wizard writes a private `models.json`, refreshes the model runtime, and supports Ollama, LM Studio, vLLM, SGLang, OpenAI-compatible gateways, Anthropic-compatible endpoints, and Google-compatible endpoints. Prefer environment-variable authentication; secrets are never written to the repository.
 
 ## Included
 

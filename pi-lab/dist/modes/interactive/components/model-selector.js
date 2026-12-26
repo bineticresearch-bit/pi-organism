@@ -29,6 +29,7 @@ export class ModelSelectorComponent extends Container {
     modelRuntime;
     onSelectCallback;
     onSelectAsDefaultCallback;
+    onAddProviderCallback;
     onCancelCallback;
     errorMessage;
     refreshStatusMessage = "Refreshing model catalogs…";
@@ -42,7 +43,7 @@ export class ModelSelectorComponent extends Container {
     refreshAbortController = new AbortController();
     refreshTimeout;
     closed = false;
-    constructor(tui, currentModel, modelRuntime, scopedModels, onSelect, onCancel, initialSearchInput, onSelectAsDefault, defaultModel) {
+    constructor(tui, currentModel, modelRuntime, scopedModels, onSelect, onCancel, initialSearchInput, onSelectAsDefault, defaultModel, onAddProvider) {
         super();
         this.tui = tui;
         this.currentModel = currentModel;
@@ -52,6 +53,7 @@ export class ModelSelectorComponent extends Container {
         this.scope = scopedModels.length > 0 ? "scoped" : "all";
         this.onSelectCallback = onSelect;
         this.onSelectAsDefaultCallback = onSelectAsDefault;
+        this.onAddProviderCallback = onAddProvider;
         this.onCancelCallback = onCancel;
         // Add top border
         this.addChild(new DynamicBorder());
@@ -64,7 +66,7 @@ export class ModelSelectorComponent extends Container {
             this.addChild(this.scopeHintText);
         }
         else {
-            const hintText = "Only showing models from configured providers. Use /login to add providers.";
+            const hintText = "Models from configured providers · choose ＋ Add custom provider below or use /login.";
             this.addChild(new Text(theme.fg("warning", hintText), 0, 0));
         }
         this.addChild(new Spacer(1));
@@ -88,6 +90,9 @@ export class ModelSelectorComponent extends Container {
         // Hint
         if (this.onSelectAsDefaultCallback) {
             this.addChild(new Text(theme.fg("dim", `  ${keyDisplayText("tui.select.confirm")} to select · ${keyDisplayText("app.models.save")} to set as default · ${keyDisplayText("tui.select.cancel")} to cancel`), 0, 0));
+        }
+        if (this.onAddProviderCallback) {
+            this.addChild(new Text(theme.fg("dim", "  Select ＋ Add custom provider to configure an OpenAI/Anthropic/Google-compatible endpoint"), 0, 0));
         }
         // Add bottom border
         this.addChild(new DynamicBorder());
@@ -117,7 +122,7 @@ export class ModelSelectorComponent extends Container {
             model: scoped.model,
         }));
         this.activeModels = this.scope === "scoped" ? this.scopedModelItems : this.allModels;
-        this.filteredModels = this.activeModels;
+        this.filteredModels = this.withProviderAction(this.activeModels);
         const currentIndex = this.filteredModels.findIndex((item) => modelsAreEqual(this.currentModel, item.model));
         this.selectedIndex =
             currentIndex >= 0 ? currentIndex : Math.min(this.selectedIndex, Math.max(0, this.filteredModels.length - 1));
@@ -177,6 +182,17 @@ export class ModelSelectorComponent extends Container {
             clearTimeout(this.refreshTimeout);
         this.refreshAbortController.abort();
     }
+    providerActionItem() {
+        return {
+            provider: "setup",
+            id: "＋ Add custom provider…",
+            action: "add-provider",
+            model: { provider: "setup", id: "add-custom-provider", name: "Configure a compatible endpoint" },
+        };
+    }
+    withProviderAction(items) {
+        return this.onAddProviderCallback ? [this.providerActionItem(), ...items] : items;
+    }
     sortModels(models) {
         const sorted = [...models];
         // Sort: current model first, default model second, then by provider.
@@ -233,17 +249,17 @@ export class ModelSelectorComponent extends Container {
             if (this.isDefaultSearch(query)) {
                 const defaultItems = this.activeModels.filter((item) => this.isDefaultModel(item.model));
                 const defaultKeys = new Set(defaultItems.map((item) => `${item.provider}\0${item.id}`));
-                this.filteredModels = [
+                this.filteredModels = this.withProviderAction([
                     ...defaultItems,
                     ...filtered.filter((item) => !defaultKeys.has(`${item.provider}\0${item.id}`)),
-                ];
+                ]);
             }
             else {
-                this.filteredModels = filtered;
+                this.filteredModels = this.withProviderAction(filtered);
             }
         }
         else {
-            this.filteredModels = this.activeModels;
+            this.filteredModels = this.withProviderAction(this.activeModels);
         }
         // When filtering by a query, move the selector to the top row so the best
         // match is highlighted. When the query is cleared, keep the current position
@@ -262,13 +278,14 @@ export class ModelSelectorComponent extends Container {
             if (!item)
                 continue;
             const isSelected = i === this.selectedIndex;
-            const isCurrent = modelsAreEqual(this.currentModel, item.model);
-            const isDefault = this.isDefaultModel(item.model);
+            const isAction = item.action === "add-provider";
+            const isCurrent = !isAction && modelsAreEqual(this.currentModel, item.model);
+            const isDefault = !isAction && this.isDefaultModel(item.model);
             const defaultBadge = isDefault ? theme.fg("muted", " · default") : "";
             const cursor = isSelected ? theme.fg("accent", "→ ") : "  ";
             const currentMarker = isCurrent ? theme.fg("accent", "✓ ") : "  ";
             const modelText = isSelected ? theme.fg("accent", item.id) : item.id;
-            const providerBadge = theme.fg("muted", `[${item.provider}]`);
+            const providerBadge = isAction ? theme.fg("muted", "[setup]") : theme.fg("muted", `[${item.provider}]`);
             const line = `${cursor}${currentMarker}${modelText} ${providerBadge}${defaultBadge}`;
             this.listContainer.addChild(new Text(line, 0, 0));
         }
@@ -291,7 +308,7 @@ export class ModelSelectorComponent extends Container {
         else {
             const selected = this.filteredModels[this.selectedIndex];
             this.listContainer.addChild(new Spacer(1));
-            this.listContainer.addChild(new Text(theme.fg("muted", `  Model Name: ${selected.model.name}`), 0, 0));
+            this.listContainer.addChild(new Text(theme.fg("muted", selected.action === "add-provider" ? "  Add an endpoint and model to models.json" : `  Model Name: ${selected.model.name}`), 0, 0));
         }
         if (this.refreshStatusMessage) {
             this.listContainer.addChild(new Spacer(1));
@@ -351,6 +368,11 @@ export class ModelSelectorComponent extends Container {
         }
     }
     handleSelect(model) {
+        if (model.provider === "setup" && model.id === "add-custom-provider" && this.onAddProviderCallback) {
+            this.dispose();
+            this.onAddProviderCallback();
+            return;
+        }
         this.dispose();
         this.onSelectCallback(model);
     }

@@ -4467,7 +4467,16 @@ export class InteractiveMode {
             const selector = new ModelSelectorComponent(this.ui, this.session.model, this.session.modelRuntime, this.session.scopedModels, (model) => selectModel(model, false), () => {
                 done();
                 this.ui.requestRender();
-            }, initialSearchInput, (model) => selectModel(model, true), defaultProvider && defaultModel ? { provider: defaultProvider, id: defaultModel } : undefined);
+            }, initialSearchInput, (model) => selectModel(model, true), defaultProvider && defaultModel ? { provider: defaultProvider, id: defaultModel } : undefined, () => {
+                done();
+                if (this.session.extensionRunner?.getCommand?.("provider-add")) {
+                    void this.session.prompt("/provider-add");
+                }
+                else {
+                    this.editor.setText("/provider-add");
+                    this.showWarning("Custom provider setup plugin is not loaded. Submit /provider-add after enabling lab-core.");
+                }
+            });
             return { component: selector, focus: selector, dispose: () => selector.dispose() };
         });
     }

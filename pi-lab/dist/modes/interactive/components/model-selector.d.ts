@@ -27,6 +27,7 @@ export declare class ModelSelectorComponent extends Container implements Focusab
     private modelRuntime;
     private onSelectCallback;
     private onSelectAsDefaultCallback?;
+    private onAddProviderCallback?;
     private onCancelCallback;
     private errorMessage?;
     private refreshStatusMessage;
@@ -40,10 +41,12 @@ export declare class ModelSelectorComponent extends Container implements Focusab
     private readonly refreshAbortController;
     private refreshTimeout?;
     private closed;
-    constructor(tui: TUI, currentModel: Model<any> | undefined, modelRuntime: ModelRuntime, scopedModels: ReadonlyArray<ScopedModelItem>, onSelect: (model: Model<any>) => void, onCancel: () => void, initialSearchInput?: string, onSelectAsDefault?: (model: Model<any>) => void, defaultModel?: DefaultModelReference);
+    constructor(tui: TUI, currentModel: Model<any> | undefined, modelRuntime: ModelRuntime, scopedModels: ReadonlyArray<ScopedModelItem>, onSelect: (model: Model<any>) => void, onCancel: () => void, initialSearchInput?: string, onSelectAsDefault?: (model: Model<any>) => void, defaultModel?: DefaultModelReference, onAddProvider?: () => void);
     private loadModelsFromSnapshot;
     private refreshModels;
     dispose(): void;
+    private providerActionItem;
+    private withProviderAction;
     private sortModels;
     private getScopeText;
     private getScopeHintText;
